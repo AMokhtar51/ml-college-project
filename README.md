@@ -57,7 +57,7 @@ pip install -r requirements.txt
 
 ### How to Run the Notebook
 
-1. Open `part_a_numerical/Part_A1_Numerical.ipynb` using
+1. Open `part_a_numerical/Part_A1_Numerical_final.ipynb` using
    Jupyter Notebook, Google Colab, or VS Code.
 2. Ensure that the `insurance.csv` dataset is accessible.
 3. Run all cells sequentially.
