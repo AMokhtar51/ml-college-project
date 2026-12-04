@@ -144,7 +144,7 @@ def predict_charge(raw: dict) -> float:
 # --------------------------------------------------------------------------- #
 @st.cache_resource
 def load_image_model():
-    return joblib.load(PROJECT_ROOT / "models" / "images" / "logistic_model.pkl")
+    return joblib.load(PROJECT_ROOT / "models" / "images" / "knn_model.pkl")
 
 
 def _color_hist(img: np.ndarray, bins: int = 16) -> np.ndarray:

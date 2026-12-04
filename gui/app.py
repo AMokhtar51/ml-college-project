@@ -27,8 +27,7 @@ from predict import (
 )
 
 st.set_page_config(
-    page_title="ML College Predictor",
-    page_icon="🧠",
+    page_title="ML College Project",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -187,7 +186,7 @@ st.markdown(
 st.markdown(
     """
     <div class="app-header">
-        <div class="app-logo">🧠</div>
+        <div class="app-logo"></div>
         <h1 class="app-title">ML College Project</h1>
         <p class="app-subtitle">
             One interface · three ML tasks — sarcasm detection, insurance cost prediction, satellite image classification
@@ -202,13 +201,13 @@ st.markdown(
 # --------------------------------------------------------------------------- #
 tab_text, tab_numerical, tab_image = st.tabs(
     [
-        "📝 Text · Sarcasm Detection",
-        "🧮 Numerical · Insurance Cost",
-        "🛰️ Image · Satellite Classification",
+        " Text · Sarcasm Detection",
+        " Numerical · Insurance Cost",
+        "️ Image · Satellite Classification",
     ]
 )
 
-# =========================================================================== #
+# =============================================================================== #
 # TAB 1 — TEXT · SARCASM DETECTION
 # =========================================================================== #
 with tab_text:
@@ -218,28 +217,25 @@ with tab_text:
         st.markdown(
             """
             <div class="card">
-                <h3 class="card-title">✍️ Headline Input</h3>
+                <h3 class="card-title">️Headline Input</h3>
                 <p class="card-sub">
-                    Paste a news headline and the trained TF-IDF + classifier pipeline from
-                    <code>models/text/</code> will predict whether it sounds sarcastic.
+                    Paste a news headline and the trained TF-IDF + classifier pipeline
+                    will predict whether it sounds sarcastic.
                 </p>
             </div>
             """,
             unsafe_allow_html=True,
         )
 
-        model_name = st.radio(
-            "Model",
-            TEXT_MODEL_NAMES,
-            index=TEXT_MODEL_NAMES.index(DEFAULT_TEXT_MODEL),
-            help="Stacking (LR + SVM) is the final ensembled model.",
-        )
-
+        model_name = DEFAULT_TEXT_MODEL
+        
+        def update_headline(value):
+            st.session_state["headline_input"] = value
+        
         if "headline_input" not in st.session_state:
             st.session_state["headline_input"] = ""
         headline = st.text_area(
             "News headline",
-            value=st.session_state["headline_input"],
             key="headline_input",
             height=110,
             max_chars=500,
@@ -281,9 +277,9 @@ with tab_text:
             st.markdown(
                 """
                 <div class="card">
-                    <h3 class="card-title">🔮 Verdict</h3>
+                    <h3 class="card-title">Verdict</h3>
                     <div class="placeholder-box">
-                        <div style="font-size: 2.6rem;">🧪</div>
+                        <div style="font-size: 2.6rem;"></div>
                         <div style="font-weight: 700; color: #334155; margin-top: 0.4rem;">No prediction yet</div>
                         <div class="small">Enter a headline and hit <b>Predict Sarcasm</b>.</div>
                     </div>
@@ -291,24 +287,8 @@ with tab_text:
                 """,
                 unsafe_allow_html=True,
             )
-            st.markdown(
-                f"""
-                <div class="card">
-                    <h3 class="card-title">ℹ️ About this model</h3>
-                    <p class="card-sub">
-                        Pipeline: TF-IDF vectorizers (word n-grams 1-3 + char n-grams 2-6)
-                        → <b>{model_name}</b>
-                    </p>
-                    <p class="card-sub" style="margin-bottom: 0;">
-                        Classes: <b>Not Sarcastic</b> / <b>Sarcastic</b>
-                    </p>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
         else:
             is_sarcastic = prediction["class"] == 1
-            icon = "🔥" if is_sarcastic else "😌"
             banner_class = "sarcastic" if is_sarcastic else "not-sarcastic"
             verdict_text = (
                 "This headline leans toward <b>sarcasm</b>."
@@ -318,7 +298,6 @@ with tab_text:
             st.markdown(
                 f"""
                 <div class="result-banner {banner_class}">
-                    <div class="result-icon">{icon}</div>
                     <div>
                         <div class="result-label">{prediction["label"]}</div>
                         <div class="result-sub">{verdict_text}</div>
@@ -337,9 +316,9 @@ with tab_text:
             st.markdown(
                 f"""
                 <div class="proba-block" style="margin-top: 1.2rem;">
-                    <div class="proba-row"><span>😐 Not Sarcastic</span><span>{p_not:.1%}</span></div>
+                    <div class="proba-row"><span>Not Sarcastic</span><span>{p_not:.1%}</span></div>
                     <div class="proba-track"><div class="proba-fill" style="width:{p_not * 100}%"></div></div>
-                    <div class="proba-row"><span>🔥 Sarcastic</span><span>{p_sarc:.1%}</span></div>
+                    <div class="proba-row"><span>Sarcastic</span><span>{p_sarc:.1%}</span></div>
                     <div class="proba-track"><div class="proba-fill alt" style="width:{p_sarc * 100}%"></div></div>
                 </div>
                 """,
@@ -349,32 +328,8 @@ with tab_text:
                 f'<div class="small muted">Model used: <b>{prediction["model"]}</b></div>',
                 unsafe_allow_html=True,
             )
+            st.markdown("<div style='height: 1.2rem'></div>", unsafe_allow_html=True) 
 
-            history = st.session_state.get("sarcasm_history", [])
-            if history:
-                st.markdown(
-                    """
-                    <div class="card">
-                        <h3 class="card-title">🕘 Recent predictions</h3>
-                        <p class="card-sub">Your latest verdicts. Click <b>Reuse</b> to reload one.</p>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
-                for i, item in enumerate(history):
-                    st.markdown(
-                        f"""
-                        <div style="display:flex; align-items:center; gap:10px; padding: 6px 0; border-bottom: 1px solid #eef2f7;">
-                            <div style="flex:1; font-size: 0.88rem; color: #334155;">{item["headline"]}</div>
-                            <div style="font-size: 0.8rem; color: #64748b;">{item["label"]} · {item["confidence"]:.1%}</div>
-                        </div>
-                        """,
-                        unsafe_allow_html=True,
-                    )
-                    if st.button("Reuse", key=f"reuse_hist_{i}", type="secondary"):
-                        st.session_state["headline_input"] = item["headline"]
-                        prediction = predict_sarcasm(item["headline"], item["model"])
-                        history = st.session_state.get("sarcasm_history", [])
 
         samples = [
             "Scientists announce cure for all diseases, experts say it's too good to be true",
@@ -383,15 +338,28 @@ with tab_text:
             "Breaking: Weather forecast predicts sunny skies for the entire weekend",
         ]
         left_samples, right_samples = samples[0:2], samples[2:4]
+
         sample_cols = st.columns(2)
+
         with sample_cols[0]:
             for j, s in enumerate(left_samples):
-                if st.button(s, key=f"sample_btn_{j}", type="secondary"):
-                    st.session_state["headline_input"] = s
+                st.button(
+                    s,
+                    key=f"sample_btn_{j}",
+                    type="secondary",
+                    on_click=update_headline,
+                    args=(s,),
+                )
+
         with sample_cols[1]:
             for j, s in enumerate(right_samples):
-                if st.button(s, key=f"sample_btn_{j + 2}", type="secondary"):
-                    st.session_state["headline_input"] = s
+                st.button(
+                    s,
+                    key=f"sample_btn_{j + 2}",
+                    type="secondary",
+                    on_click=update_headline,
+                    args=(s,),
+                )
 
 # =========================================================================== #
 # TAB 2 — NUMERICAL · INSURANCE COST
@@ -400,11 +368,10 @@ with tab_numerical:
     st.markdown(
         """
         <div class="card">
-            <h3 class="card-title">🧮 Part A · Medical Insurance Cost</h3>
+            <h3 class="card-title">Part A · Medical Insurance Cost</h3>
             <p class="card-sub">
                 Predict the insurance charge for a patient. Enter the raw features below —
-                the GUI builds the model-ready (scaled + one-hot encoded) feature vector
-                exactly like the preprocessing notebook.
+                the GUI builds the model-ready (scaled + one-hot encoded) feature vector.
             </p>
         </div>
         """,
@@ -430,7 +397,7 @@ with tab_numerical:
     st.markdown(
         """
         <div class="card">
-            <h3 class="card-title">💰 Predicted Charge</h3>
+            <h3 class="card-title">Predicted Charge</h3>
             <p class="card-sub">Estimated insurance charge from the Random Forest Regressor.</p>
         </div>
         """,
@@ -451,7 +418,7 @@ with tab_numerical:
             st.markdown(
                 f"""
                 <div class="result-banner not-sarcastic" style="margin-top: 0;">
-                    <div class="result-icon">💰</div>
+                    <div class="result-icon"></div>
                     <div>
                         <div class="result-label">${charge:,.2f}</div>
                         <div class="result-sub">Estimated insurance charge</div>
@@ -464,7 +431,6 @@ with tab_numerical:
             st.info(
                 f"Prediction service pending: {e} Once the regression model is saved "
                 f"to <code>models/numerical/</code>, predictions will appear here automatically.",
-                icon="🚧",
             )
 
 # =========================================================================== #
@@ -474,7 +440,7 @@ with tab_image:
     st.markdown(
         """
         <div class="card">
-            <h3 class="card-title">🛰️ Part B · Satellite Image Classification</h3>
+            <h3 class="card-title"> Part B · Satellite Image Classification</h3>
             <p class="card-sub">
                 Upload a satellite / aerial image to classify it.
                 Drag &amp; drop or browse for an image file.
@@ -493,8 +459,8 @@ with tab_image:
     if uploaded_file is not None:
         try:
             img = Image.open(uploaded_file)
-            st.image(img, caption=uploaded_file.name, use_container_width=True)
-        except Exception:
+            st.image(img, caption=uploaded_file.name, use_container_width=False)
+        except Exception:  # noqa: BLE001
             st.caption(f"Uploaded: {uploaded_file.name}")
 
         st.markdown("<div style='height: 0.8rem'></div>", unsafe_allow_html=True)
@@ -507,7 +473,7 @@ with tab_image:
         st.markdown(
             """
             <div class="card">
-                <h3 class="card-title">🎯 Predicted Class</h3>
+                <h3 class="card-title">Predicted Class</h3>
                 <p class="card-sub">The trained image model is not wired in yet.</p>
             </div>
             """,
@@ -520,7 +486,6 @@ with tab_image:
                 st.markdown(
                     f"""
                     <div class="result-banner sarcastic" style="margin-top: 0;">
-                        <div class="result-icon">🛰️</div>
                         <div>
                             <div class="result-label">{result["label"]}</div>
                             <div class="result-sub">Predicted satellite image class</div>
@@ -538,18 +503,5 @@ with tab_image:
                     f"Image inference pending: received {result.get('file_name')} "
                     f"({result.get('size_kb')} KB). Wire <code>predict_image_class</code> "
                     "into the trained model from <code>models/image/</code>.",
-                    icon="🚧",
                 )
 
-# =========================================================================== #
-# Footer
-# =========================================================================== #
-st.markdown(
-    """
-    <div class="footer">
-        🧠 ML College Project · Text models served from <code>models/text/</code> ·
-        Numerical &amp; image models integrated from <code>models/</code>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
