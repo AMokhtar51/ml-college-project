@@ -1,31 +1,13 @@
-"""Prediction helpers backing the Streamlit GUI (``gui/app.py``).
-
-This module is intentionally thin: it owns loading of the saved artifacts and
-exposes one predict function per ML task. The Streamlit UI only calls into it,
-so swapping in new models later is a one-line change.
-
-Integrated best models:
-- Text:    Stacking (Logistic Regression + Linear SVM) over TF-IDF word/char n-grams.
-- Numerical: Random Forest Regressor over saved scaler + one-hot encoder features.
-- Image:   Logistic Regression over PCA-reduced + color-histogram image features.
-"""
-
 import io
 import json
-import joblib
 from pathlib import Path
 
+import joblib
 import numpy as np
 import pandas as pd
+import streamlit as st
 from PIL import Image
 from scipy.special import expit
-from sklearn.decomposition import PCA
-from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
-from sklearn.random_projection import GaussianRandomProjection
-
-
-import streamlit as st
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 TEXT_MODEL_DIR = PROJECT_ROOT / "models" / "text"
@@ -71,7 +53,6 @@ def _predict_proba(model, X: np.ndarray) -> list:
         return [float(row[sorted(classes).index(c)]) for c in sorted(classes)]
 
     if hasattr(model, "decision_function"):
-        # LinearSVC / SVM: distance -> probability via sigmoid
         decision = np.asarray(model.decision_function(X), dtype=float)
         prob_sarcastic = float(expit(np.ravel(decision)[0]))
         return [1.0 - prob_sarcastic, prob_sarcastic]
@@ -146,11 +127,11 @@ def predict_charge(raw: dict) -> float:
 @st.cache_resource
 def load_image_artifacts() -> dict:
     """Load the saved final-KNN image pipeline artifacts (cached; loaded once)."""
-    artifacts_dir = PROJECT_ROOT / "part_b_images" / "artifacts"
+    artifacts_dir = PROJECT_ROOT / "models" / "images"
     return {
-        "scaler": joblib.load(artifacts_dir / "scaler.joblib"),
-        "pca": joblib.load(artifacts_dir / "pca.joblib"),
-        "knn": joblib.load(artifacts_dir / "knn_model.joblib"),
+        "scaler": joblib.load(artifacts_dir / "scaler.pkl"),
+        "pca": joblib.load(artifacts_dir / "pca.pkl"),
+        "knn": joblib.load(artifacts_dir / "knn_model.pkl"),
         "label_mapping": json.loads(
             (artifacts_dir / "label_mapping.json").read_text(encoding="utf-8")
         ),

@@ -1,15 +1,3 @@
-"""Streamlit GUI for the ML College Project.
-
-Three tabs — one per part of the project:
-
-1. Text  · sarcasm detection using the trained artifacts in ``models/text/``
-2. Numerical · medical insurance cost prediction (best model wired in)
-3. Image · satellite image classification (best model wired in)
-
-Run with:
-    streamlit run gui/app.py
-"""
-
 import sys
 from pathlib import Path
 
@@ -17,10 +5,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import streamlit as st
 from PIL import Image
-
 from predict import (
     DEFAULT_TEXT_MODEL,
-    TEXT_MODEL_NAMES,
     predict_charge,
     predict_image_class,
     predict_sarcasm,
@@ -419,7 +405,7 @@ with tab_numerical:
             )
         except Exception as e:  # noqa: BLE001
             st.info(
-                f"Prediction service pending: {e} Once the regression model is saved "
+                f"Prediction service pending: {e} Once a model is saved"
                 f"to <code>models/numerical/</code>, predictions will appear here automatically.",
             )
 
