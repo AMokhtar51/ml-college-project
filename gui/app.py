@@ -394,16 +394,6 @@ with tab_numerical:
         use_container_width=True,
     )
 
-    st.markdown(
-        """
-        <div class="card">
-            <h3 class="card-title">Predicted Charge</h3>
-            <p class="card-sub">Estimated insurance charge from the Random Forest Regressor.</p>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
     if charge_clicked:
         raw_features = {
             "age": age,
@@ -459,7 +449,7 @@ with tab_image:
     if uploaded_file is not None:
         try:
             img = Image.open(uploaded_file)
-            st.image(img, caption=uploaded_file.name, use_container_width=False)
+            st.image(img, caption=uploaded_file.name, width="content")
         except Exception:  # noqa: BLE001
             st.caption(f"Uploaded: {uploaded_file.name}")
 

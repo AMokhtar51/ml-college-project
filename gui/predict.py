@@ -11,6 +11,7 @@ Integrated best models:
 """
 
 import io
+import json
 import joblib
 from pathlib import Path
 
@@ -140,48 +141,81 @@ def predict_charge(raw: dict) -> float:
 
 
 # --------------------------------------------------------------------------- #
-# Image — Satellite image classification (models/images/)
+# Image — Satellite image classification
 # --------------------------------------------------------------------------- #
 @st.cache_resource
-def load_image_model():
-    return joblib.load(PROJECT_ROOT / "models" / "images" / "knn_model.pkl")
+def load_image_artifacts() -> dict:
+    """Load the saved final-KNN image pipeline artifacts (cached; loaded once)."""
+    artifacts_dir = PROJECT_ROOT / "part_b_images" / "artifacts"
+    return {
+        "scaler": joblib.load(artifacts_dir / "scaler.joblib"),
+        "pca": joblib.load(artifacts_dir / "pca.joblib"),
+        "knn": joblib.load(artifacts_dir / "knn_model.joblib"),
+        "label_mapping": json.loads(
+            (artifacts_dir / "label_mapping.json").read_text(encoding="utf-8")
+        ),
+        "metadata": json.loads(
+            (artifacts_dir / "metadata.json").read_text(encoding="utf-8")
+        ),
+    }
 
 
-def _color_hist(img: np.ndarray, bins: int = 16) -> np.ndarray:
-    """Concatenated normalized RGB color histogram for one image."""
-    hists = [np.histogram(img[:, :, c], bins=bins, range=(0, 1))[0] for c in range(3)]
-    hist = np.concatenate(hists).astype("float32")
-    return hist / float(img.shape[0] * img.shape[1])
+def _check_shape(step: str, expected, actual) -> None:
+    """Raise a clear error naming the step, expected shape and actual shape."""
+    expected_shape = tuple(int(v) for v in expected)
+    actual_shape = tuple(int(v) for v in actual)
+    if expected_shape != actual_shape:
+        raise ValueError(
+            f"Image preprocessing shape mismatch at step '{step}': "
+            f"expected {expected_shape}, got {actual_shape}"
+        )
+
+
+def _load_image_array(image_bytes: bytes, metadata: dict) -> np.ndarray:
+    """Load an uploaded image like the notebook: RGB -> resize -> float32 / 255."""
+    img = Image.open(io.BytesIO(image_bytes)).convert("RGB")
+    size = tuple(int(v) for v in metadata["image_size"])
+    img = img.resize(size, Image.Resampling.LANCZOS)
+    arr = np.array(img, dtype="float32") / 255.0
+    _check_shape(
+        "load_convert_resize",
+        tuple(int(v) for v in metadata["steps"]["load_convert_resize"]["output_shape"]),
+        arr.shape,
+    )
+    return arr
+
+
+def _build_image_features(arr: np.ndarray, artifacts: dict) -> np.ndarray:
+    """Rebuild the final KNN features: flatten -> PCA transform (transform only)."""
+    x = arr.reshape(1, -1)
+    _check_shape(
+        "flatten",
+        tuple(int(v) for v in artifacts["metadata"]["steps"]["flatten"]["output_shape"]),
+        x.shape,
+    )
+    reduced = artifacts["pca"].transform(x)
+    _check_shape(
+        "reduce",
+        tuple(int(v) for v in artifacts["metadata"]["steps"]["reduce"]["output_shape"]),
+        reduced.shape,
+    )
+    return reduced
 
 
 def predict_image_class(image_bytes: bytes, filename: str = "upload") -> dict:
-    """Run the best saved image classifier on an uploaded satellite image."""
-    model = load_image_model()
+    """Predict the satellite image class with the final saved KNN model."""
+    artifacts = load_image_artifacts()
+    knn = artifacts["knn"]
 
-    img = Image.open(io.BytesIO(image_bytes)).convert("RGB")
-    img = img.resize(IMAGE_INPUT_SIZE, Image.Resampling.LANCZOS)
-    arr = np.array(img, dtype="float32") / 255.0
-    x = arr.reshape(1, -1)
+    arr = _load_image_array(image_bytes, artifacts["metadata"])
+    feats = _build_image_features(arr, artifacts)
 
-    # Per-image stats stand in for the training-fitted scaler/PCA used at fit time.
-    scaled = (x - x.mean()) / (x.std() + 1e-8)
-    # The training-fitted PCA artifacts were not shipped with the project, so for
-    # a single uploaded image we use a random projection stand-in to reach the
-    # 100-dim reduced feature space expected by the saved classifier.
-    proj = GaussianRandomProjection(n_components=100, random_state=42).fit_transform(scaled)
-    hist = _color_hist(arr, bins=16)[None, :]
-    feats = np.hstack([proj, hist]).astype("float32")
-
-    fmean = feats.mean()
-    fstd = feats.std() + 1e-8
-    final_feats = (feats - fmean) / fstd
-
-    pred = int(model.predict(final_feats)[0])
-    proba = np.asarray(model.predict_proba(final_feats), dtype=float)[0]
+    pred = int(knn.predict(feats)[0])
+    proba = np.asarray(knn.predict_proba(feats), dtype=float)[0]
     confidence = float(proba.max())
 
     return {
-        "label": IMAGE_CLASSES[int(pred)],
+        "label": str(artifacts["label_mapping"][str(pred)]),
         "class": int(pred),
         "confidence": confidence,
         "probabilities": [float(p) for p in proba],

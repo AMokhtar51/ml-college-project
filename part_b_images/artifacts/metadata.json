@@ -1,0 +1,48 @@
+{
+  "image_size": [
+    64,
+    64
+  ],
+  "color_mode": "RGB",
+  "dtype": "float32",
+  "value_range": [
+    0.0,
+    1.0
+  ],
+  "flattened_length": 12288,
+  "steps": {
+    "load_convert_resize": {
+      "input_shape": [
+        64,
+        64,
+        3
+      ],
+      "output_shape": [
+        64,
+        64,
+        3
+      ]
+    },
+    "flatten": {
+      "input_shape": [
+        64,
+        64,
+        3
+      ],
+      "output_shape": [
+        1,
+        12288
+      ]
+    },
+    "reduce": {
+      "input_shape": [
+        1,
+        12288
+      ],
+      "output_shape": [
+        1,
+        100
+      ]
+    }
+  }
+}
