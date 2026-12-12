@@ -87,7 +87,7 @@ Building a classification model to classify satellite images into their correspo
 ### Dataset
 
 - Dataset: Satellite Image Classification Dataset.
-- Source: Kaggle.
+- Source: https://www.kaggle.com/datasets/mahmoudreda55/satellite-image-classification
 - Task: Multi-class image classification.
 - Notebook: `part_b_images/Satellite_Image_Classification.ipynb`
 
@@ -128,6 +128,7 @@ Developing a machine learning system to detect sarcasm in English news headlines
 ### Dataset
 
 - Dataset: Sarcasm Headlines Dataset.
+- Source:https://www.kaggle.com/datasets/rmisra/news-headlines-dataset-for-sarcasm-detection/data
 - Samples: Approximately 28,500 headlines.
 - Target: `is_sarcastic`.
 - Classes: Sarcastic (1) and Non-Sarcastic (0).
